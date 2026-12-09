@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-15
+    runs-on: macos-26   # Xcode 26: the macOS 26 SDK (Liquid Glass APIs) is needed to compile
     timeout-minutes: 30
     permissions:
       contents: write      # create the GitHub release
@@ -54,13 +54,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          PRERELEASE=""
-          case "$TAG" in v0.*) PRERELEASE="--prerelease" ;; esac
           gh release create "$TAG" build/dist/* \
             --title "Kymiq $TAG" \
             --notes-file .github/RELEASE_NOTES_HEADER.md \
-            --generate-notes \
-            $PRERELEASE
+            --generate-notes
 
       - name: Show the Homebrew cask for the tap
         run: cat build/kymiq.rb
