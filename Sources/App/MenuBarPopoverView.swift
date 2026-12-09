@@ -194,6 +194,10 @@ struct MenuBarPopoverView: View {
         }
     }
 
+    private var isFlat: Bool {
+        controller.workingProfile.isIdentityPassThrough(sampleRate: activeSampleRate)
+    }
+
     private var profileSelectorSection: some View {
         HStack(spacing: 8) {
             Menu {
@@ -259,6 +263,7 @@ struct MenuBarPopoverView: View {
 
             if controller.selectedProfile?.isBuiltIn == false {
                 Button {
+                    guard controller.hasUnsavedChanges else { return }
                     controller.saveCurrentProfile()
                 } label: {
                     Label("Salva", systemImage: "checkmark")
@@ -267,7 +272,7 @@ struct MenuBarPopoverView: View {
                 .popoverCapsuleButton(prominent: controller.hasUnsavedChanges)
                 .controlSize(.small)
                 .fixedSize(horizontal: true, vertical: false)
-                .disabled(!controller.hasUnsavedChanges)
+                .inertWhen(!controller.hasUnsavedChanges)
                 .help("Salva le modifiche nel profilo corrente")
             }
 
@@ -284,6 +289,7 @@ struct MenuBarPopoverView: View {
             .help("Salva come nuovo profilo…")
 
             Button {
+                guard !isFlat else { return }
                 controller.resetToFlat()
             } label: {
                 Label("Flat", systemImage: "arrow.counterclockwise")
@@ -292,7 +298,7 @@ struct MenuBarPopoverView: View {
             .popoverCapsuleButton(prominent: false)
             .controlSize(.small)
             .fixedSize(horizontal: true, vertical: false)
-            .disabled(controller.workingProfile.isIdentityPassThrough(sampleRate: activeSampleRate))
+            .inertWhen(isFlat)
             .help("Ripristina risposta lineare (Flat)")
         }
     }
@@ -640,4 +646,14 @@ struct SaveProfilePopover: View {
 
 #Preview {
     MenuBarPopoverView(controller: AppController(autoStartEngine: false))
+}
+
+private extension View {
+    /// Dims a control instead of disabling it. In the menu bar panel, a button that becomes
+    /// `.disabled` as a result of its own click leaves the panel unable to open the preset
+    /// `Menu` until it is closed and reopened, so these buttons stay enabled and their
+    /// actions return early when there is nothing to do.
+    func inertWhen(_ inert: Bool) -> some View {
+        opacity(inert ? 0.45 : 1)
+    }
 }
