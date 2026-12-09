@@ -1,0 +1,19 @@
+.DS_Store
+/.build
+/build
+/.swiftpm
+/Packages
+*.xcodeproj/xcuserdata
+*.xcworkspace/xcuserdata
+DerivedData/
+*.dSYM
+
+# Materiale di lavoro privato (screenshot personali)
+/Design/antigravity-session/
+
+# Stato locale di Claude Code
+/.claude/
+
+# Note di lavoro interne (solo locali)
+/CLAUDE.md
+/docs/
