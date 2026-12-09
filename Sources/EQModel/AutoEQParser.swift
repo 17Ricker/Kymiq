@@ -16,7 +16,7 @@ public enum AutoEQParserError: Error, LocalizedError, Equatable {
 
 /// Imports and exports EQ profiles in EqualizerAPO / AutoEQ `.txt` format and Kymiq JSON format.
 public enum AutoEQParser {
-    public static let maxSupportedBands = 16
+    public static let maxSupportedBands = EQProfile.maxBands
 
     public static func parseEqualizerAPO(
         _ text: String,

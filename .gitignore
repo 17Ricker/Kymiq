@@ -17,3 +17,13 @@ DerivedData/
 # Note di lavoro interne (solo locali)
 /CLAUDE.md
 /docs/
+
+# Signing material and secrets: never in the repo (they live outside it)
+*.p12
+*.cer
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*

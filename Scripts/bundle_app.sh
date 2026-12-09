@@ -34,9 +34,12 @@ if [[ -f "$ROOT_DIR/Resources/AppIcon.icns" ]]; then
 fi
 printf 'APPL????' > "$CONTENTS_DIR/PkgInfo"
 
-echo "==> Ad-hoc signing $APP_DIR..."
-codesign --force --deep --sign - "$APP_DIR"
-codesign --verify --deep --strict "$APP_DIR"
+# Hardened runtime blocks DYLD_INSERT_LIBRARIES and unsigned library loading, so no other
+# program can run code inside Kymiq and borrow its "System Audio Recording" permission.
+# It needs no Apple Developer account: it works with ad-hoc signing too.
+echo "==> Ad-hoc signing $APP_DIR (hardened runtime)..."
+codesign --force --options runtime --timestamp=none --sign - "$APP_DIR"
+codesign --verify --strict "$APP_DIR"
 
 echo ""
 echo "Done! App bundle created at:"

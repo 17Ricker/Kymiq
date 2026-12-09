@@ -6,13 +6,19 @@ on:
   pull_request:
     branches: [ main, master ]
 
+# Least privilege: the job only needs to read the repository.
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: macos-15
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Show Swift version
         run: swift --version

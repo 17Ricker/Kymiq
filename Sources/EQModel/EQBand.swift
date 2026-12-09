@@ -29,9 +29,9 @@ public struct EQBand: Codable, Equatable, Hashable, Sendable, Identifiable {
         isEnabled: Bool = true
     ) {
         self.id = id
-        self.frequency = min(max(frequency, Self.minFrequency), Self.maxFrequency)
-        self.gainDB = min(max(gainDB, Self.minGainDB), Self.maxGainDB)
-        self.q = min(max(q, Self.minQ), Self.maxQ)
+        self.frequency = safeClamp(frequency, Self.minFrequency, Self.maxFrequency, fallback: 1_000)
+        self.gainDB = safeClamp(gainDB, Self.minGainDB, Self.maxGainDB, fallback: 0)
+        self.q = safeClamp(q, Self.minQ, Self.maxQ, fallback: 1.41)
         self.filterType = filterType
         self.isEnabled = isEnabled
     }
@@ -58,4 +58,29 @@ public struct EQBand: Codable, Equatable, Hashable, Sendable, Identifiable {
         }
         return "\(Int(frequency.rounded())) Hz"
     }
+}
+
+// Decoding goes through `init` so files on disk can never bypass the limits above.
+extension EQBand {
+    private enum CodingKeys: String, CodingKey {
+        case id, frequency, gainDB, q, filterType, isEnabled
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try c.decode(UUID.self, forKey: .id),
+            frequency: try c.decode(Double.self, forKey: .frequency),
+            gainDB: try c.decode(Double.self, forKey: .gainDB),
+            q: try c.decode(Double.self, forKey: .q),
+            filterType: try c.decode(FilterType.self, forKey: .filterType),
+            isEnabled: try c.decode(Bool.self, forKey: .isEnabled)
+        )
+    }
+}
+
+/// Clamps `value` into `lower...upper`; NaN and infinities (which `min`/`max` let through) become `fallback`.
+func safeClamp(_ value: Double, _ lower: Double, _ upper: Double, fallback: Double) -> Double {
+    guard value.isFinite else { return fallback }
+    return Swift.min(Swift.max(value, lower), upper)
 }

@@ -4,6 +4,8 @@ import Foundation
 public struct EQProfile: Codable, Equatable, Hashable, Sendable, Identifiable {
     public static let minPreampDB: Double = -18.0
     public static let maxPreampDB: Double = 12.0
+    /// Upper bound on bands per profile: keeps the real-time DSP cost bounded.
+    public static let maxBands = 16
 
     public var id: UUID
     public var name: String
@@ -29,11 +31,11 @@ public struct EQProfile: Codable, Equatable, Hashable, Sendable, Identifiable {
         self.id = id
         self.name = name
         self.isBuiltIn = isBuiltIn
-        self.preampDB = min(max(preampDB, Self.minPreampDB), Self.maxPreampDB)
+        self.preampDB = safeClamp(preampDB, Self.minPreampDB, Self.maxPreampDB, fallback: 0)
         self.autoPreamp = autoPreamp
-        self.balance = min(max(balance, -1.0), 1.0)
+        self.balance = safeClamp(balance, -1.0, 1.0, fallback: 0)
         self.limiterEnabled = limiterEnabled
-        self.bands = bands
+        self.bands = Array(bands.prefix(Self.maxBands))
         self.notes = notes
     }
 
@@ -55,5 +57,27 @@ public struct EQProfile: Codable, Equatable, Hashable, Sendable, Identifiable {
         }
         if !autoPreamp && abs(preampDB) >= 0.01 { return false }
         return true
+    }
+}
+
+// Decoding goes through `init` so imported presets and `state.json` can never bypass the limits above.
+extension EQProfile {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, isBuiltIn, preampDB, autoPreamp, balance, limiterEnabled, bands, notes
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try c.decode(UUID.self, forKey: .id),
+            name: try c.decode(String.self, forKey: .name),
+            isBuiltIn: try c.decode(Bool.self, forKey: .isBuiltIn),
+            preampDB: try c.decode(Double.self, forKey: .preampDB),
+            autoPreamp: try c.decode(Bool.self, forKey: .autoPreamp),
+            balance: try c.decode(Double.self, forKey: .balance),
+            limiterEnabled: try c.decode(Bool.self, forKey: .limiterEnabled),
+            bands: try c.decode([EQBand].self, forKey: .bands),
+            notes: try c.decodeIfPresent(String.self, forKey: .notes)
+        )
     }
 }

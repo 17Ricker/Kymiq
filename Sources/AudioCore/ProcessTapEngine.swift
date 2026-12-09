@@ -302,7 +302,7 @@ public final class ProcessTapEngine: @unchecked Sendable {
         let toMs: (UInt32) -> Int = { Int((Double($0) / rate * 1_000).rounded()) }
 
         Self.log.notice(
-            "Engine started on \(outputDevice.name, privacy: .public) [\(outputDevice.transportLabel, privacy: .public)] device=\(Int(outputDevice.sampleRate), privacy: .public)Hz aggregate=\(Int(aggRate), privacy: .public)Hz tap=\(Int(tapRate), privacy: .public)Hz buffer=\(buffer, privacy: .public)fr/\(toMs(buffer), privacy: .public)ms inLatency=\(toMs(inFrames), privacy: .public)ms outLatency=\(toMs(outFrames), privacy: .public)ms"
+            "Engine started on \(outputDevice.name, privacy: .private(mask: .hash)) [\(outputDevice.transportLabel, privacy: .public)] device=\(Int(outputDevice.sampleRate), privacy: .public)Hz aggregate=\(Int(aggRate), privacy: .public)Hz tap=\(Int(tapRate), privacy: .public)Hz buffer=\(buffer, privacy: .public)fr/\(toMs(buffer), privacy: .public)ms inLatency=\(toMs(inFrames), privacy: .public)ms outLatency=\(toMs(outFrames), privacy: .public)ms"
         )
         if tapRate > 0, abs(tapRate - rate) > 1 {
             Self.log.error("Tap rate \(Int(tapRate), privacy: .public)Hz differs from aggregate \(Int(rate), privacy: .public)Hz: drift compensation is resampling")
