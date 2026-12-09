@@ -110,7 +110,7 @@ brew install --cask 17ricker/tap/kymiq
 
 ## Build it yourself
 
-You need macOS 14.2+ and Xcode 16 (or the matching Command Line Tools).
+You need Xcode 26 or later (or the matching Command Line Tools): the code uses the macOS 26 SDK. The app itself runs on macOS 14.2+.
 
 ```bash
 git clone https://github.com/17Ricker/Kymiq.git
