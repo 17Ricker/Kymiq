@@ -13,11 +13,19 @@ done
 
 SDK_VERSION="$(xcrun --show-sdk-version)"
 if [[ $UNIVERSAL -eq 1 ]]; then
+    # One build per architecture, then lipo. A single `swift build --arch arm64 --arch x86_64`
+    # switches to another build system that hands the -Xlinker flags to clang (Xcode 26.6).
     echo "==> Building Kymiq (release, universal arm64 + x86_64)..."
-    swift build -c release --arch arm64 --arch x86_64 \
-        -Xlinker -platform_version -Xlinker macos -Xlinker 14.2 -Xlinker "$SDK_VERSION" \
-        ${SWIFT_ARGS[@]+"${SWIFT_ARGS[@]}"}
-    BIN_PATH="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Kymiq"
+    SLICES=()
+    for ARCH in arm64 x86_64; do
+        swift build -c release --arch "$ARCH" --scratch-path "$ROOT_DIR/.build/$ARCH" \
+            -Xlinker -platform_version -Xlinker macos -Xlinker 14.2 -Xlinker "$SDK_VERSION" \
+            ${SWIFT_ARGS[@]+"${SWIFT_ARGS[@]}"}
+        SLICES+=("$(swift build -c release --arch "$ARCH" --scratch-path "$ROOT_DIR/.build/$ARCH" --show-bin-path)/Kymiq")
+    done
+    BIN_PATH="$ROOT_DIR/.build/universal/Kymiq"
+    mkdir -p "$(dirname "$BIN_PATH")"
+    lipo -create "${SLICES[@]}" -output "$BIN_PATH"
 else
     echo "==> Building Kymiq (release)..."
     swift build -c release \

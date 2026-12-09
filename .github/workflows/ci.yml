@@ -29,3 +29,8 @@ jobs:
 
       - name: Run unit tests
         run: swift test
+
+      - name: Build the universal release app
+        run: |
+          ./Scripts/bundle_app.sh --universal
+          lipo -archs build/Kymiq.app/Contents/MacOS/Kymiq
