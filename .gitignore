@@ -8,15 +8,18 @@
 DerivedData/
 *.dSYM
 
-# Materiale di lavoro privato (screenshot personali)
-/Design/antigravity-session/
-
-# Stato locale di Claude Code
+# Local files: Claude Code state, internal notes and private material
 /.claude/
-
-# Note di lavoro interne (solo locali)
 /CLAUDE.md
-/docs/
+/private/
+
+# Promo: generated files and dependencies
+promo/out/
+promo/assets/img/
+promo/node_modules/
+promo/.hyperframes/
+promo/.thumbnails/
+promo/.claude/
 
 # Signing material and secrets: never in the repo (they live outside it)
 *.p12
@@ -27,6 +30,3 @@ DerivedData/
 *.provisionprofile
 .env
 .env.*
-
-# Launch video project (local only)
-/brag-output*/

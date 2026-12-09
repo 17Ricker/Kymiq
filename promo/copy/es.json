@@ -1,0 +1,18 @@
+{
+  "lang": "es",
+  "hook1": "Tu Mac no tiene ecualizador.",
+  "hook2": "Ahora sí.",
+  "tagline": "Un ecualizador de sistema en tu barra de menús.",
+  "cap1": "Un clic.",
+  "cap2": "Cada app.",
+  "capSub": "Navegadores, música, videollamadas: todo ecualizado.",
+  "chip1": "16 bandas paramétricas",
+  "chip2": "Importación de AutoEQ",
+  "chip3": "Perfiles por dispositivo",
+  "trust1": "Sin controladores",
+  "trust2": "Sin micrófono",
+  "trust3": "Sin red",
+  "trustSub": "Procesado en memoria. Nunca se guarda ni se envía.",
+  "outLine": "Gratis y de código abierto · macOS 14.2+",
+  "url": "github.com/17Ricker/Kymiq"
+}

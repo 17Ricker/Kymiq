@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id": "lang", "type": "string", "label": "lang", "default": "en"}, {"id": "hook1", "type": "string", "label": "hook1", "default": "Your Mac has no equalizer."}, {"id": "hook2", "type": "string", "label": "hook2", "default": "Now it does."}, {"id": "tagline", "type": "string", "label": "tagline", "default": "A system-wide EQ in your menu bar."}, {"id": "cap1", "type": "string", "label": "cap1", "default": "One click."}, {"id": "cap2", "type": "string", "label": "cap2", "default": "Every app."}, {"id": "capSub", "type": "string", "label": "capSub", "default": "Browsers, music, video calls: all of it, equalized."}, {"id": "chip1", "type": "string", "label": "chip1", "default": "16 parametric bands"}, {"id": "chip2", "type": "string", "label": "chip2", "default": "AutoEQ import"}, {"id": "chip3", "type": "string", "label": "chip3", "default": "Per-device profiles"}, {"id": "trust1", "type": "string", "label": "trust1", "default": "No drivers"}, {"id": "trust2", "type": "string", "label": "trust2", "default": "No microphone"}, {"id": "trust3", "type": "string", "label": "trust3", "default": "No network"}, {"id": "trustSub", "type": "string", "label": "trustSub", "default": "Processed in memory. Never saved or sent."}, {"id": "outLine", "type": "string", "label": "outLine", "default": "Free &amp; open source · macOS 14.2+"}, {"id": "url", "type": "string", "label": "url", "default": "github.com/17Ricker/Kymiq"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Kymiq promo</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #0d1017;
+        color: #ffffff;
+        font-family: system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+
+      /* Shared background */
+      #bg {
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse at 50% 35%, #1a2130 0%, #121722 55%, #0d1017 100%);
+      }
+      #glow {
+        position: absolute; left: 460px; top: 140px; width: 1000px; height: 800px;
+        background: radial-gradient(closest-side, rgba(255, 138, 61, 0.22), rgba(255, 138, 61, 0));
+        opacity: 0;
+      }
+
+      .clip { position: absolute; inset: 0; }
+      .wrap { position: absolute; inset: 0; }
+
+      /* Scene 1: hook */
+      #s1 .wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+      .hook { margin: 0; font-size: 112px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+      #hook2 { color: #ff8a3d; }
+
+      /* Icon (the source PNG has dark corners around the rounded square) */
+      .icon { position: relative; overflow: hidden; border-radius: 22.5%; flex: none; }
+      .icon img { position: absolute; width: 125%; height: 125%; left: -12.5%; top: -12.5%; }
+
+      /* Scene 2: reveal */
+      #s2 .wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; }
+      .brand { display: flex; align-items: center; gap: 44px; }
+      #s2 .icon { width: 230px; height: 230px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
+      .wordmark { margin: 0; font-size: 170px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+      .tagline { margin: 0; font-size: 46px; font-weight: 500; color: #c9ced8; letter-spacing: -0.01em; }
+
+      /* Scene 3: the flow */
+      #menubar {
+        position: absolute; left: 0; top: 0; width: 1920px; height: 50px;
+        background: rgba(34, 37, 46, 0.82);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 28px; font-size: 22px; color: #e8eaef;
+      }
+      .mb-left { display: flex; gap: 30px; align-items: center; }
+      .mb-left b { font-weight: 700; }
+      .mb-right { display: flex; gap: 26px; align-items: center; }
+      #mb-kymiq { position: relative; width: 52px; height: 38px; display: grid; place-items: center; }
+      #mb-hl { position: absolute; inset: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.2); opacity: 0; }
+      #mb-kymiq svg { position: relative; }
+
+      #panel {
+        position: absolute; left: 1200px; top: 64px; width: 600px;
+        background: rgba(30, 31, 34, 0.97);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 30px; padding: 26px;
+        box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
+      }
+      .row { display: flex; align-items: center; }
+      .hdr { justify-content: space-between; height: 70px; }
+      .app-ic { width: 66px; height: 66px; border-radius: 17px; background: #2f7cf6; display: grid; place-items: center; }
+      .hdr-title { margin-left: 18px; }
+      .hdr-title .t { font-size: 31px; font-weight: 700; }
+      .hdr-title .s { font-size: 21px; color: #a8adb7; margin-top: 2px; }
+      .eqon { height: 46px; padding: 0 20px; border-radius: 23px; background: rgba(255, 255, 255, 0.09); display: flex; align-items: center; gap: 10px; font-size: 23px; font-weight: 600; }
+      .dot { width: 11px; height: 11px; border-radius: 50%; background: #34c759; }
+      .switch { width: 74px; height: 42px; border-radius: 21px; background: #2f7cf6; position: relative; margin-left: 14px; }
+      .switch::after { content: ""; position: absolute; right: 4px; top: 4px; width: 50px; height: 34px; border-radius: 17px; background: #fff; }
+      .divider { height: 1px; background: rgba(255, 255, 255, 0.1); margin: 20px -26px; }
+      .preset { flex: 1; height: 52px; border-radius: 26px; background: #2c2d31; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; padding: 0 20px; gap: 14px; }
+      .pname { position: relative; flex: 1; height: 32px; font-size: 26px; font-weight: 600; }
+      .pname span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+      .btn { height: 44px; border-radius: 22px; background: #2c2d31; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; gap: 8px; padding: 0 18px; margin-left: 12px; }
+      .curvebox { margin-top: 22px; height: 118px; border-radius: 16px; background: #2a2b2f; overflow: hidden; }
+      .grid10 { display: grid; grid-template-columns: repeat(10, 1fr); }
+      .vals { margin-top: 18px; height: 26px; }
+      .val { position: relative; height: 26px; font-family: ui-monospace, monospace; font-size: 19px; }
+      .val span { position: absolute; left: 0; right: 0; text-align: center; }
+      .val .v0 { color: #80858f; }
+      .val .v1 { color: #ffffff; font-weight: 700; }
+      .sliders { margin-top: 10px; height: 190px; }
+      .sl { position: relative; height: 190px; }
+      .track { position: absolute; left: 50%; margin-left: -4px; top: 0; width: 8px; height: 190px; border-radius: 4px; background: #3a3b40; }
+      .fill { position: absolute; left: 50%; margin-left: -4px; top: 0; width: 8px; height: 95px; background: #2f7cf6; border-radius: 4px 4px 0 0; transform-origin: 50% 100%; }
+      .knob { position: absolute; left: 50%; margin-left: -17px; top: 78px; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 2px solid #c7d3e6; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
+      .labels { margin-top: 12px; font-size: 20px; color: #a8adb7; text-align: center; }
+      .pre { gap: 16px; font-size: 22px; font-weight: 700; }
+      .pre-track { position: relative; flex: 1; height: 8px; border-radius: 4px; background: #3a3b40; }
+      .pre-knob { position: absolute; left: 50%; top: -13px; margin-left: -20px; width: 40px; height: 34px; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
+      .readout { position: relative; width: 128px; height: 42px; border-radius: 21px; background: #2c2d31; font-family: ui-monospace, monospace; font-size: 21px; font-weight: 400; color: #c9ced8; }
+      .readout span { position: absolute; left: 0; right: 0; top: 9px; text-align: center; }
+      .chips { margin-top: 16px; gap: 14px; }
+      .chip-ui { height: 46px; border-radius: 23px; padding: 0 20px; background: rgba(47, 124, 246, 0.18); border: 1px solid rgba(47, 124, 246, 0.45); display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; }
+      .bottom { justify-content: space-between; }
+      .bbtn { height: 50px; border-radius: 25px; padding: 0 24px; display: flex; align-items: center; gap: 10px; font-size: 23px; font-weight: 600; background: #2c2d31; }
+      .bbtn.blue { background: #2563e0; }
+      #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 50px; }
+      #caption { position: absolute; left: 150px; top: 380px; width: 960px; }
+      #caption h2 { margin: 0; font-size: 104px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; }
+      #caption .ln { display: block; }
+      #caption p { margin: 30px 0 0; font-size: 36px; color: #c9ced8; font-weight: 500; }
+
+      /* Scene 4: depth */
+      #win { position: absolute; left: 700px; top: 150px; width: 1140px; height: 776px; filter: drop-shadow(0 40px 70px rgba(0, 0, 0, 0.55)); }
+      #chips { position: absolute; left: 110px; top: 360px; display: flex; flex-direction: column; gap: 26px; }
+      .chip { display: flex; align-items: center; gap: 18px; height: 84px; padding: 0 36px 0 30px; border-radius: 42px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 36px; font-weight: 600; white-space: nowrap; }
+      .chip i { width: 14px; height: 14px; border-radius: 50%; background: #ff8a3d; }
+
+      /* Scene 5: trust */
+      #s5 .wrap { display: flex; flex-direction: column; justify-content: center; padding-left: 240px; gap: 8px; }
+      .trust { margin: 0; font-size: 120px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.12; }
+      .trust em { font-style: normal; color: #ff8a3d; }
+      #trust-sub { margin: 34px 0 0; font-size: 40px; color: #c9ced8; font-weight: 500; }
+
+      /* Scene 6: outro */
+      #s6 .wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+      #s6 .icon { width: 190px; height: 190px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
+      #s6 .wordmark { font-size: 150px; }
+      #out-line { margin: 10px 0 0; font-size: 46px; color: #c9ced8; font-weight: 500; }
+      #out-url { margin: 0; font-size: 44px; color: #ff8a3d; font-weight: 600; font-family: ui-monospace, monospace; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="23">
+      <div id="bg"></div>
+      <div id="glow"></div>
+
+      <!-- 1. Hook -->
+      <section id="s1" class="clip" data-start="0" data-duration="3.7" data-track-index="1">
+        <div class="wrap">
+          <h1 id="hook1" class="hook fit" data-var-text="hook1">Your Mac has no equalizer.</h1>
+          <h1 id="hook2" class="hook fit" data-var-text="hook2">Now it does.</h1>
+        </div>
+      </section>
+
+      <!-- 2. Reveal -->
+      <section id="s2" class="clip" data-start="3.7" data-duration="2.6" data-track-index="1">
+        <div class="wrap" id="s2-wrap">
+          <div class="brand">
+            <div class="icon" id="s2-icon"><img id="s2-icon-img" src="assets/img/icon.png" alt="" data-layout-allow-overflow /></div>
+            <h1 class="wordmark" id="s2-word">Kymiq</h1>
+          </div>
+          <p class="tagline fit" id="s2-tag" data-var-text="tagline">A system-wide EQ in your menu bar.</p>
+        </div>
+      </section>
+
+      <!-- 3. The flow -->
+      <section id="s3" class="clip" data-start="6.3" data-duration="5.3" data-track-index="1">
+        <div class="wrap" id="s3-wrap">
+          <div id="menubar" data-layout-allow-overflow data-layout-ignore>
+            <div class="mb-left"><b>Music</b><span>File</span><span>Edit</span><span>Song</span><span>View</span><span>Controls</span><span>Window</span><span>Help</span></div>
+            <div class="mb-right">
+              <div id="mb-kymiq">
+                <div id="mb-hl"></div>
+                <svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="#e8eaef" stroke-width="2.4" stroke-linecap="round">
+                  <line x1="3" y1="5" x2="27" y2="5" /><line x1="3" y1="13" x2="27" y2="13" /><line x1="3" y1="21" x2="27" y2="21" />
+                  <circle cx="19" cy="5" r="3.2" fill="#22252e" /><circle cx="10" cy="13" r="3.2" fill="#22252e" /><circle cx="16" cy="21" r="3.2" fill="#22252e" />
+                </svg>
+              </div>
+              <svg width="28" height="22" viewBox="0 0 28 22" fill="#e8eaef"><path d="M14 20.5l3.6-4.3a5.6 5.6 0 0 0-7.2 0z" /><path d="M14 6.5c3.7 0 7 1.4 9.6 3.7l2-2.4A17.6 17.6 0 0 0 14 3.3 17.6 17.6 0 0 0 2.4 7.8l2 2.4A14.3 14.3 0 0 1 14 6.5z" /><path d="M14 11.2c2.5 0 4.7.9 6.5 2.4l2-2.4a13.2 13.2 0 0 0-17 0l2 2.4c1.8-1.5 4-2.4 6.5-2.4z" /></svg>
+              <svg width="40" height="20" viewBox="0 0 40 20" fill="none"><rect x="1" y="2" width="33" height="16" rx="5" stroke="#e8eaef" stroke-width="1.6" /><rect x="4" y="5" width="24" height="10" rx="2.5" fill="#e8eaef" /><rect x="36" y="7" width="2.5" height="6" rx="1" fill="#e8eaef" /></svg>
+              <span>Wed 9 Dec&nbsp;&nbsp;10:41</span>
+            </div>
+          </div>
+
+          <div id="caption">
+            <h2 id="cap-h"><span class="ln" data-var-text="cap1">One click.</span><span class="ln" data-var-text="cap2">Every app.</span></h2>
+            <p id="cap-p" data-var-text="capSub">Browsers, music, video calls: all of it, equalized.</p>
+          </div>
+
+          <div id="panel" data-layout-ignore>
+            <div class="row hdr">
+              <div class="row">
+                <div class="app-ic">
+                  <svg width="36" height="32" viewBox="0 0 30 26" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+                    <line x1="3" y1="5" x2="27" y2="5" /><line x1="3" y1="13" x2="27" y2="13" /><line x1="3" y1="21" x2="27" y2="21" />
+                    <circle cx="19" cy="5" r="3.2" fill="#2f7cf6" /><circle cx="10" cy="13" r="3.2" fill="#2f7cf6" /><circle cx="16" cy="21" r="3.2" fill="#2f7cf6" />
+                  </svg>
+                </div>
+                <div class="hdr-title"><div class="t">Kymiq</div><div class="s">Nothing Ear · 44.1 kHz</div></div>
+              </div>
+              <div class="row"><div class="eqon"><div class="dot"></div>EQ On</div><div class="switch"></div></div>
+            </div>
+            <div class="divider"></div>
+            <div class="row">
+              <div class="preset" id="preset">
+                <svg width="24" height="20" viewBox="0 0 30 26" fill="none" stroke="#a8adb7" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="5" x2="27" y2="5" /><line x1="3" y1="13" x2="27" y2="13" /><line x1="3" y1="21" x2="27" y2="21" /></svg>
+                <div class="pname" data-layout-allow-overlap><span id="pn-flat">Flat</span><span id="pn-bass">Bass Boost</span></div>
+                <svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="#a8adb7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4-4 4 4M3 14l4 4 4-4" /></svg>
+              </div>
+              <div class="btn">+</div>
+              <div class="btn">↺ Flat</div>
+            </div>
+            <div class="curvebox">
+              <svg id="curve-svg" width="548" height="118" viewBox="0 0 548 118">
+                <g id="grid" stroke="rgba(255,255,255,0.07)" stroke-width="1"></g>
+                <path id="curve" fill="none" stroke="#2f7cf6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="" />
+              </svg>
+            </div>
+            <div class="grid10 vals" id="vals"></div>
+            <div class="grid10 sliders" id="sliders"></div>
+            <div class="grid10 labels" id="labels"></div>
+            <div class="divider"></div>
+            <div class="row pre">
+              <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="#e8eaef" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l6-5v16l-6-5H3z" /><path d="M17 7a5 5 0 0 1 0 8M20 4a9 9 0 0 1 0 14" stroke-linecap="round" /></svg>
+              <span>Preamp</span>
+              <div class="pre-track"><div class="pre-knob" id="pre-knob"></div></div>
+              <div class="readout" data-layout-allow-overlap><span id="pre-0">0.0 dB</span><span id="pre-1">−5.4 dB</span></div>
+            </div>
+            <div class="row chips">
+              <div class="chip-ui">✦ Auto-Preamp</div>
+              <div class="chip-ui">◖ Peak Limiter</div>
+            </div>
+            <div class="divider"></div>
+            <div class="row bottom">
+              <div class="bbtn blue">Advanced…</div>
+              <div class="row" style="gap: 12px"><div class="bbtn">At Login</div><div class="bbtn">Quit</div></div>
+            </div>
+          </div>
+
+          <svg id="cursor" viewBox="0 0 34 50">
+            <path d="M3 3 L3 40 L12 31.5 L18.5 46 L24.5 43.4 L18.2 29.2 L30 29.2 Z" fill="#111" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4. Depth -->
+      <section id="s4" class="clip" data-start="11.6" data-duration="4.7" data-track-index="1">
+        <div class="wrap" id="s4-wrap">
+          <img id="win" src="assets/img/advanced-window.png" alt="" />
+          <div id="chips">
+            <div class="chip" id="chip1"><i></i><span data-var-text="chip1">16 parametric bands</span></div>
+            <div class="chip" id="chip2"><i></i><span data-var-text="chip2">AutoEQ import</span></div>
+            <div class="chip" id="chip3"><i></i><span data-var-text="chip3">Per-device profiles</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Trust -->
+      <section id="s5" class="clip" data-start="16.3" data-duration="3.72" data-track-index="1">
+        <div class="wrap" id="s5-wrap">
+          <p class="trust fit" id="t1"><span data-var-text="trust1">No drivers</span><em>.</em></p>
+          <p class="trust fit" id="t2"><span data-var-text="trust2">No microphone</span><em>.</em></p>
+          <p class="trust fit" id="t3"><span data-var-text="trust3">No network</span><em>.</em></p>
+          <p id="trust-sub" data-var-text="trustSub">Processed in memory. Never saved or sent.</p>
+        </div>
+      </section>
+
+      <!-- 6. Outro -->
+      <section id="s6" class="clip" data-start="20.02" data-duration="2.98" data-track-index="1">
+        <div class="wrap">
+          <div class="brand" id="out-brand">
+            <div class="icon" id="out-icon"><img id="out-icon-img" src="assets/img/icon.png" alt="" data-layout-allow-overflow /></div>
+            <h1 class="wordmark">Kymiq</h1>
+          </div>
+          <p id="out-line" class="fit" data-var-text="outLine">Free &amp; open source · macOS 14.2+</p>
+          <p id="out-url" data-var-text="url">github.com/17Ricker/Kymiq</p>
+        </div>
+      </section>
+
+      <!-- Audio -->
+      <audio id="music" src="assets/music/happy-beats-business-moves-vol-11-by-ende-dot-app.mp3"
+        data-start="0" data-duration="23" data-track-index="10"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0.35},{"t":21.5,"v":0.35},{"t":23,"v":0}]}]}'></audio>
+      <audio id="sfx-menuclick" src="assets/sfx/click2.ogg" data-start="6.86" data-duration="0.06" data-track-index="11" data-volume="0.7"></audio>
+      <audio id="sfx-preset" src="assets/sfx/click_002.ogg" data-start="7.91" data-duration="0.01" data-track-index="12" data-volume="0.6"></audio>
+      <audio id="sfx-chip1" src="assets/sfx/drop_002.ogg" data-start="12.65" data-duration="0.19" data-track-index="11" data-volume="0.55"></audio>
+      <audio id="sfx-chip2" src="assets/sfx/drop_002.ogg" data-start="13.7" data-duration="0.19" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sfx-chip3" src="assets/sfx/drop_002.ogg" data-start="14.76" data-duration="0.19" data-track-index="11" data-volume="0.55"></audio>
+    </div>
+
+    <script>
+      // ---- Language: apply the copy for this render, then shrink any line wider than the frame ----
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+      document.querySelectorAll("[data-var-text]").forEach((el) => {
+        const v = vars[el.dataset.varText];
+        if (typeof v === "string" && v.length) el.textContent = v;
+      });
+      document.documentElement.lang = ["en", "it", "es"].includes(vars.lang) ? vars.lang : "en";
+      document.querySelectorAll(".fit").forEach((el) => {
+        el.style.whiteSpace = "nowrap";
+        const max = 1640 - (el.closest("#s5") ? 240 : 0);
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        let size = parseFloat(getComputedStyle(el).fontSize);
+        while (range.getBoundingClientRect().width > max && size > 40) { size -= 2; el.style.fontSize = size + "px"; }
+      });
+
+      // ---- Build the recreated panel (deterministic, before the timeline) ----
+      const FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+      const LABELS = ["32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
+      const BASS = [4.5, 4.0, 2.5, 1.0, 0, 0, 0, 0.5, 0.5, 0]; // PresetLibrary "Bass Boost"
+      const PX_PER_DB = 95 / 12;
+      const fmt = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+
+      const valsEl = document.getElementById("vals");
+      const slEl = document.getElementById("sliders");
+      const lbEl = document.getElementById("labels");
+      BASS.forEach((v, i) => {
+        valsEl.insertAdjacentHTML("beforeend",
+          `<div class="val" data-layout-allow-overlap><span class="v0" id="v0-${i}">+0.0</span>` +
+          (v !== 0 ? `<span class="v1" id="v1-${i}">${fmt(v)}</span>` : "") + `</div>`);
+        slEl.insertAdjacentHTML("beforeend",
+          `<div class="sl"><div class="track"></div><div class="fill" id="fill-${i}"></div><div class="knob" id="knob-${i}"></div></div>`);
+        lbEl.insertAdjacentHTML("beforeend", `<div>${LABELS[i]}</div>`);
+      });
+
+      // Response curve: one bell per band on a log axis, same point count for both states so it morphs.
+      const W = 548, H = 118, MID = 59, CURVE_PX_PER_DB = 4.9, N = 80;
+      function curvePath(vals) {
+        let d = "";
+        for (let k = 0; k < N; k++) {
+          const t = k / (N - 1);
+          const f = 20 * Math.pow(1000, t);
+          let g = 0;
+          vals.forEach((v, i) => { const x = Math.log2(f / FREQS[i]); g += v * Math.exp(-(x * x) / (2 * 0.45 * 0.45)); });
+          d += (k === 0 ? "M" : " L") + (t * W).toFixed(2) + " " + (MID - g * CURVE_PX_PER_DB).toFixed(2);
+        }
+        return d;
+      }
+      const FLAT_D = curvePath(BASS.map(() => 0));
+      const BASS_D = curvePath(BASS);
+      document.getElementById("curve").setAttribute("d", FLAT_D);
+      const grid = document.getElementById("grid");
+      [100, 1000, 10000].forEach((f) => {
+        const x = (Math.log10(f / 20) / 3) * W;
+        grid.insertAdjacentHTML("beforeend", `<line x1="${x}" y1="0" x2="${x}" y2="${H}" />`);
+      });
+      [MID - 6 * CURVE_PX_PER_DB * 2, MID, MID + 6 * CURVE_PX_PER_DB * 2].forEach((y) => {
+        grid.insertAdjacentHTML("beforeend", `<line x1="0" y1="${y}" x2="${W}" y2="${y}" />`);
+      });
+
+      // ---- Timeline (global seconds) ----
+      const tl = gsap.timeline({ paused: true });
+
+      // Background glow: present for the logo moments
+      tl.fromTo("#glow", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 3.6);
+      tl.to("#glow", { opacity: 0.25, duration: 0.6, ease: "power2.inOut" }, 6.0);
+      tl.to("#glow", { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 11.4);
+      tl.to("#glow", { opacity: 1, duration: 1.0, ease: "power2.out" }, 19.9);
+
+      // 1. Hook
+      tl.fromTo("#hook1", { scale: 1.035 }, { scale: 1, duration: 1.4, ease: "power2.out" }, 0);
+      tl.fromTo("#hook2", { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 1.6);
+      tl.to(["#hook1", "#hook2"], { opacity: 0, y: -20, duration: 0.35, ease: "power2.in", stagger: 0.05 }, 3.3);
+
+      // 2. Reveal (logo lands on 3.70)
+      tl.fromTo("#s2-icon", { scale: 0.72, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }, 3.7);
+      tl.fromTo("#s2-word", { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 3.85);
+      tl.fromTo("#s2-tag", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 3.95);
+      tl.to("#s2-wrap", { y: -70, opacity: 0, duration: 0.3, ease: "power2.in" }, 6.02);
+
+      // 3. Flow
+      tl.fromTo("#menubar", { y: -50 }, { y: 0, duration: 0.4, ease: "power3.out" }, 6.3);
+      tl.fromTo("#cursor", { x: 1020, y: 640, opacity: 0 }, { opacity: 1, duration: 0.15 }, 6.3);
+      tl.to("#cursor", { x: 1500, y: 18, duration: 0.5, ease: "power2.inOut" }, 6.34);
+      tl.to("#cursor", { scale: 0.82, duration: 0.07, yoyo: true, repeat: 1, transformOrigin: "10% 10%" }, 6.84);
+      tl.fromTo("#mb-hl", { opacity: 0 }, { opacity: 1, duration: 0.08 }, 6.86);
+      tl.fromTo("#panel", { y: -24, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out", transformOrigin: "50% 0%" }, 6.88);
+      tl.to("#cursor", { x: 1330, y: 196, duration: 0.45, ease: "power2.inOut" }, 7.4);
+      tl.to("#cursor", { scale: 0.82, duration: 0.07, yoyo: true, repeat: 1, transformOrigin: "10% 10%" }, 7.89);
+      tl.fromTo("#preset", { backgroundColor: "#2c2d31" }, { backgroundColor: "#3a3c42", duration: 0.08, yoyo: true, repeat: 1 }, 7.91);
+      tl.fromTo("#pn-flat", { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: 0.2, ease: "power2.in" }, 7.92);
+      tl.fromTo("#pn-bass", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, 8.02);
+      tl.to("#cursor", { x: 1700, y: 330, opacity: 0, duration: 0.7, ease: "power2.inOut" }, 8.3);
+
+      BASS.forEach((v, i) => {
+        const at = 7.98 + i * 0.035;
+        tl.fromTo(`#knob-${i}`, { y: 0 }, { y: -v * PX_PER_DB, duration: 1.0, ease: "power3.inOut" }, at);
+        tl.fromTo(`#fill-${i}`, { scaleY: 0 }, { scaleY: v / 12, duration: 1.0, ease: "power3.inOut" }, at);
+        if (v !== 0) {
+          tl.fromTo(`#v0-${i}`, { opacity: 1 }, { opacity: 0, duration: 0.25 }, at + 0.35);
+          tl.fromTo(`#v1-${i}`, { opacity: 0 }, { opacity: 1, duration: 0.25 }, at + 0.35);
+        }
+      });
+      tl.fromTo("#curve", { attr: { d: FLAT_D } }, { attr: { d: BASS_D }, duration: 1.0, ease: "power3.inOut" }, 7.98);
+      tl.fromTo("#pre-knob", { x: 0 }, { x: -5.4 / 12 * 120, duration: 1.0, ease: "power3.inOut" }, 7.98);
+      tl.fromTo("#pre-0", { opacity: 1 }, { opacity: 0, duration: 0.25 }, 8.4);
+      tl.fromTo("#pre-1", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 8.4);
+
+      tl.fromTo("#cap-h", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 8.44);
+      tl.fromTo("#cap-p", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 8.96);
+      tl.to("#s3-wrap", { x: -120, opacity: 0, duration: 0.35, ease: "power2.in" }, 11.25);
+
+      // 4. Depth (window settles on 12.65, chips on every other beat)
+      tl.fromTo("#win", { x: 360, opacity: 0, scale: 0.96 }, { x: 0, opacity: 1, scale: 1, duration: 1.05, ease: "power3.out" }, 11.6);
+      tl.to("#win", { scale: 1.035, duration: 3.6, ease: "none", transformOrigin: "40% 40%" }, 12.65);
+      [["#chip1", 12.65], ["#chip2", 13.7], ["#chip3", 14.76]].forEach(([id, t]) => {
+        tl.fromTo(id, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, t);
+      });
+      tl.to("#s4-wrap", { opacity: 0, duration: 0.3, ease: "power2.in" }, 16.0);
+
+      // 5. Trust
+      [["#t1", 16.34], ["#t2", 16.86], ["#t3", 17.39]].forEach(([id, t]) => {
+        tl.fromTo(id, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, t);
+      });
+      tl.fromTo("#trust-sub", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 17.6);
+      tl.to("#s5-wrap", { opacity: 0, duration: 0.3, ease: "power2.in" }, 19.72);
+
+      // 6. Outro
+      tl.fromTo("#out-icon", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.5)" }, 20.02);
+      tl.fromTo("#out-brand .wordmark", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 20.14);
+      tl.fromTo("#out-line", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 20.34);
+      tl.fromTo("#out-url", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 20.6);
+      tl.to({}, { duration: 0.01 }, 22.99);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "lang": "it",
+  "hook1": "Il tuo Mac non ha un equalizzatore.",
+  "hook2": "Ora sì.",
+  "tagline": "Un EQ di sistema nella barra dei menu.",
+  "cap1": "Un clic.",
+  "cap2": "Ogni app.",
+  "capSub": "Browser, musica, videochiamate: tutto equalizzato.",
+  "chip1": "16 bande parametriche",
+  "chip2": "Import da AutoEQ",
+  "chip3": "Profili per dispositivo",
+  "trust1": "Niente driver",
+  "trust2": "Niente microfono",
+  "trust3": "Niente rete",
+  "trustSub": "Elaborato in memoria. Mai salvato né inviato.",
+  "outLine": "Gratis e open source · macOS 14.2+",
+  "url": "github.com/17Ricker/Kymiq"
+}

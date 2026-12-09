@@ -20,3 +20,13 @@ published as a security advisory, with credit if you want it.
   That file contains the identifiers of your audio devices, which for Bluetooth devices include
   their hardware address: **do not attach it to public issues**.
 - The only permission Kymiq asks for is *System Audio Recording Only*. It never uses the microphone.
+
+## Verifiable releases
+
+Releases are built by GitHub Actions from this repository's public source. Each one ships
+`SHA256SUMS.txt` and a [build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations),
+which you can check with:
+
+```bash
+gh attestation verify Kymiq-x.y.z.dmg -R 17Ricker/Kymiq
+```

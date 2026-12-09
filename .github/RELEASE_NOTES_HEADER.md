@@ -7,4 +7,5 @@
 
 Or with Homebrew: `brew install --cask 17ricker/tap/kymiq`
 
-Requires macOS 14.2 or later (Apple Silicon and Intel). Verify the download with `SHA256SUMS.txt`.
+Requires macOS 14.2 or later (Apple Silicon and Intel). Verify the download with `SHA256SUMS.txt`, and its origin with
+`gh attestation verify Kymiq-x.y.z.dmg -R 17Ricker/Kymiq`.
