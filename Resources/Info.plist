@@ -4,6 +4,12 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>it</string>
+        <string>es</string>
+    </array>
     <key>CFBundleDisplayName</key>
     <string>Kymiq</string>
     <key>CFBundleExecutable</key>
@@ -11,7 +17,7 @@
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.kymiq.Kymiq</string>
+    <string>io.github.17ricker.kymiq</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>

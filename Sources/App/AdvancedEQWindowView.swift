@@ -5,11 +5,19 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 private enum AdvancedSection: String, CaseIterable, Identifiable {
-    case parametric = "Equalizzatore"
-    case profiles = "Profili"
-    case devices = "Dispositivi e Sistema"
+    case parametric = "Equalizer"
+    case profiles = "Profiles"
+    case devices = "Devices & System"
 
     var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .parametric: return "Equalizer"
+        case .profiles: return "Profiles"
+        case .devices: return "Devices & System"
+        }
+    }
 
     var systemImage: String {
         switch self {
@@ -46,13 +54,13 @@ struct AdvancedEQWindowView: View {
         if let dev = controller.activeOutputDevice {
             return "\(dev.name) · \(String(format: "%.1f", dev.sampleRate / 1_000)) kHz · \(dev.transportLabel)"
         }
-        return "Nessuna uscita audio"
+        return String(localized: "No audio output")
     }
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebarContent
-                .navigationSplitViewColumnWidth(min: 190, ideal: 205, max: 230)
+                .navigationSplitViewColumnWidth(min: 215, ideal: 235, max: 270)
                 .toolbar(removing: .sidebarToggle)
         } detail: {
             detailContent
@@ -66,13 +74,13 @@ struct AdvancedEQWindowView: View {
         .frame(minWidth: 960, minHeight: 620)
         .popover(isPresented: $showingSaveAsPopover) {
             SaveProfilePopover(
-                title: "Salva come nuovo profilo",
+                title: "Save as New Profile",
                 profileName: $saveAsName,
                 onCancel: { showingSaveAsPopover = false },
                 onSave: {
                     controller.saveAsNewProfile(name: saveAsName)
                     showingSaveAsPopover = false
-                    showFeedback("Profilo '\(controller.workingProfile.name)' salvato.", isError: false)
+                    showFeedback(String(localized: "Profile '\(controller.workingProfile.name)' saved."), isError: false)
                 }
             )
         }
@@ -83,7 +91,7 @@ struct AdvancedEQWindowView: View {
             )
         ) {
             SaveProfilePopover(
-                title: "Rinomina profilo",
+                title: "Rename Profile",
                 profileName: $renameDraft,
                 onCancel: { renamingProfileID = nil },
                 onSave: {
@@ -100,19 +108,19 @@ struct AdvancedEQWindowView: View {
 
     private var sidebarContent: some View {
         List(selection: $selectedSection) {
-            Section("Sezioni") {
+            Section("Sections") {
                 ForEach(AdvancedSection.allCases) { section in
-                    Label(section.rawValue, systemImage: section.systemImage)
+                    Label(section.title, systemImage: section.systemImage)
                         .tag(section)
                 }
             }
 
-            Section("Stato") {
+            Section("Status") {
                 HStack(spacing: 8) {
                     Circle()
                         .fill(controller.isEQEnabled ? Color.green : Color.primary.opacity(0.4))
                         .frame(width: 7, height: 7)
-                    Text(controller.isEQEnabled ? "EQ attivato" : "EQ disattivato")
+                    (controller.isEQEnabled ? Text("EQ On") : Text("EQ Off"))
                         .font(.callout.weight(.medium))
                 }
                 .selectionDisabled(true)
@@ -132,7 +140,7 @@ struct AdvancedEQWindowView: View {
                     }
                     .selectionDisabled(true)
                 } else {
-                    Label("Nessuna uscita audio", systemImage: "speaker.slash")
+                    Label("No audio output", systemImage: "speaker.slash")
                         .foregroundStyle(.secondary)
                         .selectionDisabled(true)
                 }
@@ -142,7 +150,7 @@ struct AdvancedEQWindowView: View {
                         Text(controller.workingProfile.name)
                             .lineLimit(1)
                         if controller.hasUnsavedChanges {
-                            Text("Modificato")
+                            Text("Modified")
                                 .font(.caption2.weight(.semibold))
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 1)
@@ -169,19 +177,19 @@ struct AdvancedEQWindowView: View {
                     columnVisibility = (columnVisibility == .detailOnly) ? .all : .detailOnly
                 }
             } label: {
-                Label("Mostra o nascondi barra laterale", systemImage: "sidebar.leading")
+                Label("Show or Hide Sidebar", systemImage: "sidebar.leading")
             }
-            .help("Mostra o nascondi la barra laterale")
+            .help("Show or hide the sidebar")
         }
 
         ToolbarItemGroup(placement: .automatic) {
             Button {
                 controller.resetToSelectedProfile()
             } label: {
-                Label("Ripristina", systemImage: "arrow.uturn.backward")
+                Label("Revert", systemImage: "arrow.uturn.backward")
             }
             .disabled(!controller.hasUnsavedChanges)
-            .help("Annulla le modifiche non salvate")
+            .help("Discard unsaved changes")
 
             Button {
                 controller.resetToFlat()
@@ -189,29 +197,29 @@ struct AdvancedEQWindowView: View {
                 Label("Flat", systemImage: "arrow.counterclockwise")
             }
             .disabled(controller.cachedIsIdentityPassThrough)
-            .help("Ripristina risposta lineare (Flat)")
+            .help("Reset to a flat response")
 
             Button {
                 saveAsName = "\(controller.workingProfile.name) Custom"
                 showingSaveAsPopover = true
             } label: {
-                Label("Salva come…", systemImage: "plus")
+                Label("Save As…", systemImage: "plus")
             }
-            .help("Salva come nuovo profilo…")
+            .help("Save as New Profile…")
         }
 
         if controller.selectedProfile?.isBuiltIn == false {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     controller.saveCurrentProfile()
-                    showFeedback("Profilo aggiornato.", isError: false)
+                    showFeedback(String(localized: "Profile updated."), isError: false)
                 } label: {
-                    Label("Salva", systemImage: "checkmark")
+                    Label("Save", systemImage: "checkmark")
                 }
                 .adaptivePrimaryToolbarButton(prominent: controller.hasUnsavedChanges)
                 .fixedSize(horizontal: true, vertical: false)
                 .disabled(!controller.hasUnsavedChanges)
-                .help("Salva le modifiche nel profilo corrente")
+                .help("Save changes to the current profile")
             }
         }
 
@@ -220,7 +228,7 @@ struct AdvancedEQWindowView: View {
                 Circle()
                     .fill(controller.isEQEnabled ? Color.green : Color.primary.opacity(0.4))
                     .frame(width: 7, height: 7)
-                Text(controller.isEQEnabled ? "EQ attivato" : "EQ disattivato")
+                (controller.isEQEnabled ? Text("EQ On") : Text("EQ Off"))
                     .font(.callout.weight(.medium))
                     .fixedSize(horizontal: true, vertical: false)
 
@@ -230,14 +238,14 @@ struct AdvancedEQWindowView: View {
                         set: { controller.toggleEQEnabled($0) }
                     )
                 ) {
-                    Text(controller.isEQEnabled ? "EQ attivato" : "EQ disattivato")
+                    (controller.isEQEnabled ? Text("EQ On") : Text("EQ Off"))
                 }
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.small)
             }
             .padding(.horizontal, 6)
-            .help("Attiva o disattiva l'equalizzatore di sistema")
+            .help("Turn the system equalizer on or off")
         }
     }
 
@@ -253,7 +261,7 @@ struct AdvancedEQWindowView: View {
                     Text(feedbackMessage)
                         .font(.caption)
                     Spacer()
-                    Button("Chiudi") {
+                    Button("Close") {
                         self.feedbackMessage = nil
                     }
                     .buttonStyle(.borderless)
@@ -309,7 +317,7 @@ struct AdvancedEQWindowView: View {
                             controller.addBand()
                             selectedBandID = controller.workingProfile.bands.last?.id
                         } label: {
-                            Label("Aggiungi banda", systemImage: "plus")
+                            Label("Add Band", systemImage: "plus")
                         }
                         .buttonStyle(.borderedProminent)
                         .buttonBorderShape(.capsule)
@@ -320,7 +328,7 @@ struct AdvancedEQWindowView: View {
                         Button {
                             controller.resetTo10BandGraphic()
                         } label: {
-                            Label("10 bande grafiche", systemImage: "arrow.counterclockwise")
+                            Label("10 Graphic Bands", systemImage: "arrow.counterclockwise")
                         }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)
@@ -336,7 +344,7 @@ struct AdvancedEQWindowView: View {
                         ) {
                             controller.setAutoPreamp(!controller.workingProfile.autoPreamp)
                         }
-                        .help("Calcola automaticamente l'attenuazione anti-clipping in base ai boost")
+                        .help("Automatically lowers the level to prevent clipping from boosts")
 
                         WindowToggleChip(
                             title: "Peak Limiter",
@@ -345,7 +353,7 @@ struct AdvancedEQWindowView: View {
                         ) {
                             controller.setLimiter(!controller.workingProfile.limiterEnabled)
                         }
-                        .help("Protezione picchi a -0.3 dBFS contro distorsioni digitali")
+                        .help("Limits peaks to -0.3 dBFS to prevent digital distortion")
                     }
 
                     Rectangle()
@@ -415,7 +423,7 @@ struct AdvancedEQWindowView: View {
             HStack(alignment: .top, spacing: 14) {
                 // Built-in profiles
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Profili Standard")
+                    Text("Built-in Profiles")
                         .font(.headline)
 
                     List(controller.builtInProfiles) { profile in
@@ -434,7 +442,7 @@ struct AdvancedEQWindowView: View {
                             Spacer(minLength: 8)
 
                             if isActive {
-                                Text("Attivo")
+                                Text("Active")
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 4)
@@ -442,7 +450,7 @@ struct AdvancedEQWindowView: View {
                                     .foregroundStyle(Color.accentColor)
                                     .fixedSize(horizontal: true, vertical: false)
                             } else {
-                                Button("Applica") {
+                                Button("Apply") {
                                     controller.selectProfile(id: profile.id)
                                 }
                                 .buttonStyle(.bordered)
@@ -451,7 +459,7 @@ struct AdvancedEQWindowView: View {
                                 .fixedSize(horizontal: true, vertical: false)
                             }
 
-                            Button("Duplica") {
+                            Button("Duplicate") {
                                 controller.duplicateProfile(profile)
                             }
                             .buttonStyle(.bordered)
@@ -466,7 +474,7 @@ struct AdvancedEQWindowView: View {
 
                 // Custom profiles
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("I miei Profili (\(controller.customProfiles.count))")
+                    Text("My Profiles (\(controller.customProfiles.count))")
                         .font(.headline)
 
                     if controller.customProfiles.isEmpty {
@@ -475,10 +483,10 @@ struct AdvancedEQWindowView: View {
                             Image(systemName: "tray")
                                 .font(.title2)
                                 .foregroundStyle(.secondary)
-                            Text("Nessun profilo personalizzato salvato.")
+                            Text("No custom profiles saved yet.")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
-                            Text("Modifica le bande e clicca '+' nella barra superiore oppure importa un file AutoEQ / JSON.")
+                            Text("Adjust the bands and click '+' in the toolbar, or import an AutoEQ / JSON file.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -494,7 +502,7 @@ struct AdvancedEQWindowView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(profile.name)
                                         .fontWeight(isActive ? .semibold : .regular)
-                                    Text("\(profile.bands.count) bande · Preamp \(String(format: "%+.1f dB", profile.effectivePreampDB(sampleRate: activeSampleRate)))")
+                                    Text("\(profile.bands.count) bands · Preamp \(String(format: "%+.1f dB", profile.effectivePreampDB(sampleRate: activeSampleRate)))")
                                         .font(.caption2)
                                         .monospacedDigit()
                                         .foregroundStyle(.secondary)
@@ -502,7 +510,7 @@ struct AdvancedEQWindowView: View {
                                 Spacer(minLength: 8)
 
                                 if isActive {
-                                    Text("Attivo")
+                                    Text("Active")
                                         .font(.caption.weight(.semibold))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 4)
@@ -510,7 +518,7 @@ struct AdvancedEQWindowView: View {
                                         .foregroundStyle(Color.accentColor)
                                         .fixedSize(horizontal: true, vertical: false)
                                 } else {
-                                    Button("Applica") {
+                                    Button("Apply") {
                                         controller.selectProfile(id: profile.id)
                                     }
                                     .buttonStyle(.bordered)
@@ -519,7 +527,7 @@ struct AdvancedEQWindowView: View {
                                     .fixedSize(horizontal: true, vertical: false)
                                 }
 
-                                Button("Rinomina") {
+                                Button("Rename") {
                                     renameDraft = profile.name
                                     renamingProfileID = profile.id
                                 }
@@ -536,7 +544,7 @@ struct AdvancedEQWindowView: View {
                                         .contentShape(Circle())
                                 }
                                 .buttonStyle(.borderless)
-                                .help("Elimina profilo")
+                                .help("Delete profile")
                             }
                             .padding(.vertical, 2)
                         }
@@ -549,14 +557,14 @@ struct AdvancedEQWindowView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     Menu {
-                        Button("Da file AutoEQ / APO (.txt)…") {
+                        Button("From AutoEQ / APO File (.txt)…") {
                             importAPOFile()
                         }
-                        Button("Da file JSON Kymiq (.json)…") {
+                        Button("From Kymiq JSON File (.json)…") {
                             importJSONFile()
                         }
                     } label: {
-                        Label("Importa…", systemImage: "square.and.arrow.down")
+                        Label("Import…", systemImage: "square.and.arrow.down")
                     }
                     .menuStyle(.button)
                     .buttonStyle(.bordered)
@@ -564,14 +572,14 @@ struct AdvancedEQWindowView: View {
                     .controlSize(.regular)
 
                     Menu {
-                        Button("Come AutoEQ / APO (.txt)…") {
+                        Button("As AutoEQ / APO (.txt)…") {
                             exportAPOFile()
                         }
-                        Button("Come JSON Kymiq (.json)…") {
+                        Button("As Kymiq JSON (.json)…") {
                             exportJSONFile()
                         }
                     } label: {
-                        Label("Esporta…", systemImage: "square.and.arrow.up")
+                        Label("Export…", systemImage: "square.and.arrow.up")
                     }
                     .menuStyle(.button)
                     .buttonStyle(.bordered)
@@ -584,7 +592,7 @@ struct AdvancedEQWindowView: View {
                         pasteAutoEQExpanded.toggle()
                     } label: {
                         Label(
-                            pasteAutoEQExpanded ? "Chiudi pannello incolla" : "Incolla AutoEQ…",
+                            pasteAutoEQExpanded ? LocalizedStringKey("Close Paste Panel") : LocalizedStringKey("Paste AutoEQ…"),
                             systemImage: "doc.on.clipboard"
                         )
                     }
@@ -597,16 +605,16 @@ struct AdvancedEQWindowView: View {
                 if pasteAutoEQExpanded {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            TextField("Nome profilo (es. Headphones Harman)", text: $pastedProfileName)
+                            TextField("Profile name (e.g. Harman Headphones)", text: $pastedProfileName)
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 280)
                             Spacer()
-                            Button("Importa testo") {
+                            Button("Import Text") {
                                 do {
                                     try controller.importAutoEQText(pastedAutoEQText, name: pastedProfileName)
                                     pastedAutoEQText = ""
                                     pasteAutoEQExpanded = false
-                                    showFeedback("Profilo AutoEQ importato e attivato!", isError: false)
+                                    showFeedback(String(localized: "AutoEQ profile imported and applied."), isError: false)
                                 } catch {
                                     showFeedback(error.localizedDescription, isError: true)
                                 }
@@ -650,13 +658,13 @@ struct AdvancedEQWindowView: View {
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                GroupBox("Regole automatiche per dispositivo di uscita") {
+                GroupBox("Automatic Rules per Output Device") {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Text("Cambia automaticamente profilo EQ quando cambia il dispositivo di uscita")
+                            Text("Switch EQ profile automatically when the output device changes")
                             Spacer()
                             Toggle(
-                                "Cambia automaticamente profilo EQ quando cambia il dispositivo di uscita",
+                                "Switch EQ profile automatically when the output device changes",
                                 isOn: Binding(
                                     get: { controller.autoSwitchPerDevice },
                                     set: { controller.setAutoSwitchPerDevice($0) }
@@ -668,7 +676,7 @@ struct AdvancedEQWindowView: View {
                         }
 
                         if knownUIDs.isEmpty {
-                            Text("Nessun dispositivo audio rilevato.")
+                            Text("No audio devices found.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .padding(.vertical, 8)
@@ -689,13 +697,13 @@ struct AdvancedEQWindowView: View {
                                                     .fontWeight(isActive ? .semibold : .regular)
                                                     .lineLimit(1)
                                                 if isActive {
-                                                    Text("Attivo")
+                                                    Text("Active")
                                                         .font(.caption2.weight(.semibold))
                                                         .padding(.horizontal, 6)
                                                         .padding(.vertical, 1.5)
                                                         .background(Color.accentColor.opacity(0.18), in: Capsule())
                                                 } else if connectedDev == nil {
-                                                    Text("Non connesso")
+                                                    Text("Not connected")
                                                         .font(.caption2)
                                                         .foregroundStyle(.secondary)
                                                 }
@@ -709,13 +717,13 @@ struct AdvancedEQWindowView: View {
                                         Spacer(minLength: 8)
 
                                         Picker(
-                                            "Profilo",
+                                            "Profile",
                                             selection: Binding<UUID?>(
                                                 get: { controller.deviceProfileMap[uid] },
                                                 set: { controller.assignProfile($0, toDeviceUID: uid) }
                                             )
                                         ) {
-                                            Text("Mantieni profilo corrente").tag(UUID?.none)
+                                            Text("Keep current profile").tag(UUID?.none)
                                             Divider()
                                             ForEach(controller.allProfiles) { profile in
                                                 Text(profile.name).tag(Optional(profile.id))
@@ -734,10 +742,10 @@ struct AdvancedEQWindowView: View {
                     .padding(10)
                 }
 
-                GroupBox("Bilanciamento, Protezione e Sistema") {
+                GroupBox("Balance, Protection & System") {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 10) {
-                            Text("Bilanciamento L/R")
+                            Text("L/R Balance")
                                 .frame(width: 130, alignment: .leading)
                             Text("L")
                                 .font(.caption)
@@ -759,7 +767,7 @@ struct AdvancedEQWindowView: View {
                                 .font(.system(.caption, design: .monospaced))
                                 .monospacedDigit()
                                 .frame(width: 72, alignment: .trailing)
-                            Button("Centra") {
+                            Button("Center") {
                                 controller.setBalance(0.0)
                             }
                             .buttonStyle(.bordered)
@@ -772,10 +780,10 @@ struct AdvancedEQWindowView: View {
                         Divider()
 
                         HStack {
-                            Text("Standby automatico (spegne il tap quando non c'è audio o su Flat)")
+                            Text("Automatic standby (turns the tap off when there is no audio or on Flat)")
                             Spacer()
                             Toggle(
-                                "Standby automatico (spegne il tap quando non c'è audio o su Flat)",
+                                "Automatic standby (turns the tap off when there is no audio or on Flat)",
                                 isOn: Binding(
                                     get: { controller.smartAutoSleep },
                                     set: { controller.setSmartAutoSleep($0) }
@@ -787,10 +795,10 @@ struct AdvancedEQWindowView: View {
                         }
 
                         HStack {
-                            Text("Avvia Kymiq automaticamente al login")
+                            Text("Launch Kymiq automatically at login")
                             Spacer()
                             Toggle(
-                                "Avvia Kymiq automaticamente al login",
+                                "Launch Kymiq automatically at login",
                                 isOn: Binding(
                                     get: { controller.launchAtLogin },
                                     set: { controller.setLaunchAtLogin($0) }
@@ -807,16 +815,16 @@ struct AdvancedEQWindowView: View {
                             HStack(spacing: 6) {
                                 Image(systemName: "lock.shield")
                                     .foregroundStyle(.secondary)
-                                Text("Elaborazione 100% locale in RAM: nessun audio viene salvato su disco o inviato in rete.")
+                                Text("100% local processing in memory: no audio is saved to disk or sent over the network.")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
 
                             Spacer()
 
-                            Button("Riavvia motore audio") {
+                            Button("Restart Audio Engine") {
                                 controller.startOrRestartEngine()
-                                showFeedback("Motore audio riavviato.", isError: false)
+                                showFeedback(String(localized: "Audio engine restarted."), isError: false)
                             }
                             .buttonStyle(.bordered)
                             .buttonBorderShape(.capsule)
@@ -835,7 +843,7 @@ struct AdvancedEQWindowView: View {
     // MARK: - Helpers & File Panels
 
     private func balanceLabel(_ value: Double) -> String {
-        if abs(value) < 0.02 { return "Centro" }
+        if abs(value) < 0.02 { return String(localized: "Center") }
         let pct = Int((abs(value) * 100).rounded())
         return value < 0 ? "L -\(pct)%" : "R +\(pct)%"
     }
@@ -856,7 +864,7 @@ struct AdvancedEQWindowView: View {
             let text = try String(contentsOf: url, encoding: .utf8)
             let name = url.deletingPathExtension().lastPathComponent
             try controller.importAutoEQText(text, name: name)
-            showFeedback("Profilo AutoEQ '\(name)' importato.", isError: false)
+            showFeedback(String(localized: "AutoEQ profile '\(name)' imported."), isError: false)
         } catch {
             showFeedback(error.localizedDescription, isError: true)
         }
@@ -872,7 +880,7 @@ struct AdvancedEQWindowView: View {
         do {
             let data = try Data(contentsOf: url)
             try controller.importJSONData(data)
-            showFeedback("Profilo JSON '\(controller.workingProfile.name)' importato.", isError: false)
+            showFeedback(String(localized: "JSON profile '\(controller.workingProfile.name)' imported."), isError: false)
         } catch {
             showFeedback(error.localizedDescription, isError: true)
         }
@@ -887,7 +895,7 @@ struct AdvancedEQWindowView: View {
         do {
             let text = controller.exportActiveProfileAPO()
             try text.write(to: url, atomically: true, encoding: .utf8)
-            showFeedback("Esportato in '\(url.lastPathComponent)'.", isError: false)
+            showFeedback(String(localized: "Exported to '\(url.lastPathComponent)'."), isError: false)
         } catch {
             showFeedback(error.localizedDescription, isError: true)
         }
@@ -902,7 +910,7 @@ struct AdvancedEQWindowView: View {
         do {
             let data = try controller.exportActiveProfileJSON()
             try data.write(to: url, options: [.atomic])
-            showFeedback("Esportato in '\(url.lastPathComponent)'.", isError: false)
+            showFeedback(String(localized: "Exported to '\(url.lastPathComponent)'."), isError: false)
         } catch {
             showFeedback(error.localizedDescription, isError: true)
         }
@@ -912,7 +920,7 @@ struct AdvancedEQWindowView: View {
 // MARK: - Window Controls & Compatibility Helpers
 
 private struct WindowToggleChip: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     let isOn: Bool
     let action: () -> Void
@@ -1142,7 +1150,7 @@ private struct ParametricBandRow: View, Equatable {
                     .contentShape(Circle())
             }
             .buttonStyle(.borderless)
-            .help("Rimuovi banda")
+            .help("Remove band")
             .disabled(!canDelete)
         }
         .padding(.horizontal, 12)

@@ -4,13 +4,27 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> Building Kymiq (release)..."
-SDK_VERSION="$(xcrun --show-sdk-version)"
-swift build -c release \
-    -Xlinker -platform_version -Xlinker macos -Xlinker 14.2 -Xlinker "$SDK_VERSION" \
-    "$@"
+# --universal builds one binary for Apple Silicon and Intel (used for published releases).
+UNIVERSAL=0
+SWIFT_ARGS=()
+for arg in "$@"; do
+    if [[ "$arg" == "--universal" ]]; then UNIVERSAL=1; else SWIFT_ARGS+=("$arg"); fi
+done
 
-BIN_PATH="$ROOT_DIR/.build/release/Kymiq"
+SDK_VERSION="$(xcrun --show-sdk-version)"
+if [[ $UNIVERSAL -eq 1 ]]; then
+    echo "==> Building Kymiq (release, universal arm64 + x86_64)..."
+    swift build -c release --arch arm64 --arch x86_64 \
+        -Xlinker -platform_version -Xlinker macos -Xlinker 14.2 -Xlinker "$SDK_VERSION" \
+        ${SWIFT_ARGS[@]+"${SWIFT_ARGS[@]}"}
+    BIN_PATH="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Kymiq"
+else
+    echo "==> Building Kymiq (release)..."
+    swift build -c release \
+        -Xlinker -platform_version -Xlinker macos -Xlinker 14.2 -Xlinker "$SDK_VERSION" \
+        ${SWIFT_ARGS[@]+"${SWIFT_ARGS[@]}"}
+    BIN_PATH="$ROOT_DIR/.build/release/Kymiq"
+fi
 if [[ ! -f "$BIN_PATH" ]]; then
     echo "Error: release binary not found at $BIN_PATH" >&2
     exit 1
@@ -33,6 +47,14 @@ if [[ -f "$ROOT_DIR/Resources/AppIcon.icns" ]]; then
     cp "$ROOT_DIR/Resources/AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"
 fi
 printf 'APPL????' > "$CONTENTS_DIR/PkgInfo"
+
+echo "==> Compiling localizations (en, it, es)..."
+# String Catalogs -> <lang>.lproj/{Localizable,InfoPlist}.strings. English is the source language,
+# so en.lproj only marks it as supported.
+for catalog in "$ROOT_DIR/Resources/"*.xcstrings; do
+    xcrun xcstringstool compile "$catalog" --output-directory "$RESOURCES_DIR"
+done
+mkdir -p "$RESOURCES_DIR/en.lproj"
 
 # Hardened runtime blocks DYLD_INSERT_LIBRARIES and unsigned library loading, so no other
 # program can run code inside Kymiq and borrow its "System Audio Recording" permission.

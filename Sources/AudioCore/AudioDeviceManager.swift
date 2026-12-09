@@ -20,7 +20,7 @@ public struct AudioOutputDevice: Identifiable, Equatable, Hashable, Sendable {
         case kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE:
             return "Bluetooth"
         case kAudioDeviceTransportTypeBuiltIn:
-            return "Integrato"
+            return String(localized: "Built-in")
         case kAudioDeviceTransportTypeUSB:
             return "USB"
         case kAudioDeviceTransportTypeDisplayPort, kAudioDeviceTransportTypeHDMI:
@@ -51,11 +51,11 @@ public struct AudioOutputDevice: Identifiable, Equatable, Hashable, Sendable {
 
 /// Discovers output devices and monitors macOS default output changes.
 public final class AudioDeviceManager: @unchecked Sendable {
-    public static let aggregateUIDPrefix = "io.github.kymiq.aggregate."
+    public static let aggregateUIDPrefix = "io.github.17ricker.kymiq.aggregate."
 
     private var defaultDeviceListener: AudioObjectPropertyListenerBlock?
     private var devicesListListener: AudioObjectPropertyListenerBlock?
-    private let listenerQueue = DispatchQueue(label: "io.github.kymiq.device-monitor", qos: .userInitiated)
+    private let listenerQueue = DispatchQueue(label: "io.github.17ricker.kymiq.device-monitor", qos: .userInitiated)
 
     public init() {}
 

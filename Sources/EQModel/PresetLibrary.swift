@@ -20,7 +20,7 @@ public enum PresetLibrary {
         balance: 0.0,
         limiterEnabled: true,
         bands: EQBand.standardGraphicBands(),
-        notes: "Risposta lineare neutra senza colorazione."
+        notes: String(localized: "Neutral, linear response with no coloration.")
     )
 
     public static let balanced = EQProfile(
@@ -32,7 +32,7 @@ public enum PresetLibrary {
         balance: 0.0,
         limiterEnabled: true,
         bands: EQBand.standardGraphicBands(gains: [-1.0, -1.5, -1.0, 0.0, 0.5, 0.5, 1.5, 2.0, 1.5, 1.0]),
-        notes: "Leggera riduzione medio-bassi e maggiore apertura su voci e alte frequenze."
+        notes: String(localized: "Slightly reduced low mids, more openness on vocals and highs.")
     )
 
     public static let vocalClarity = EQProfile(
@@ -44,7 +44,7 @@ public enum PresetLibrary {
         balance: 0.0,
         limiterEnabled: true,
         bands: EQBand.standardGraphicBands(gains: [-2.5, -1.5, -1.0, 0.0, 1.0, 2.0, 3.0, 2.5, 0.5, -0.5]),
-        notes: "Ottimizzato per parlato, video e podcast."
+        notes: String(localized: "Tuned for speech, videos and podcasts.")
     )
 
     public static let bassBoost = EQProfile(
@@ -56,7 +56,7 @@ public enum PresetLibrary {
         balance: 0.0,
         limiterEnabled: true,
         bands: EQBand.standardGraphicBands(gains: [4.5, 4.0, 2.5, 1.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.0]),
-        notes: "Sub-bassi e bassi più corposi con protezione anti-clipping."
+        notes: String(localized: "Fuller sub-bass and bass with clipping protection.")
     )
 
     public static let trebleAir = EQProfile(
@@ -68,7 +68,7 @@ public enum PresetLibrary {
         balance: 0.0,
         limiterEnabled: true,
         bands: EQBand.standardGraphicBands(gains: [0.0, 0.0, 0.0, 0.0, 0.5, 1.0, 2.0, 3.0, 3.5, 4.0]),
-        notes: "Maggiore brillantezza, dettaglio e ariosità sulle alte frequenze."
+        notes: String(localized: "More brilliance, detail and air in the high frequencies.")
     )
 
     public static let vShape = EQProfile(
@@ -80,7 +80,7 @@ public enum PresetLibrary {
         balance: 0.0,
         limiterEnabled: true,
         bands: EQBand.standardGraphicBands(gains: [3.5, 3.0, 1.5, -0.5, -1.5, -1.0, 1.0, 2.5, 3.5, 3.0]),
-        notes: "Firma sonora dinamica con bassi incisivi e alti brillanti."
+        notes: String(localized: "Lively signature with punchy bass and bright highs.")
     )
 
     public static let lateNight = EQProfile(
@@ -92,7 +92,7 @@ public enum PresetLibrary {
         balance: 0.0,
         limiterEnabled: true,
         bands: EQBand.standardGraphicBands(gains: [2.0, 1.5, 1.0, 0.5, 0.0, -0.5, -1.0, -2.0, -3.0, -3.5]),
-        notes: "Ascolto rilassato a basso volume senza affaticamento."
+        notes: String(localized: "Relaxed, fatigue-free listening at low volume.")
     )
 
     public static let acousticStudio = EQProfile(
@@ -104,7 +104,7 @@ public enum PresetLibrary {
         balance: 0.0,
         limiterEnabled: true,
         bands: EQBand.standardGraphicBands(gains: [0.5, 0.5, 0.0, -0.5, 0.5, 1.0, 1.5, 1.5, 1.0, 0.5]),
-        notes: "Articolazione naturale per strumenti acustici e voci."
+        notes: String(localized: "Natural articulation for acoustic instruments and vocals.")
     )
 
     public static let all: [EQProfile] = [

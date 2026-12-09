@@ -27,3 +27,6 @@ DerivedData/
 *.provisionprofile
 .env
 .env.*
+
+# Launch video project (local only)
+/brag-output*/

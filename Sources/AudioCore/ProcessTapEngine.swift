@@ -28,17 +28,17 @@ public enum ProcessTapError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .selfProcessLookupFailed:
-            return "Impossibile identificare il processo Kymiq in Core Audio (rischio loop audio evitato)."
+            return String(localized: "Couldn't identify the Kymiq process in Core Audio (stopped to avoid an audio feedback loop).")
         case .permissionDenied:
-            return "Permesso 'Registrazione audio di sistema' mancante. Autorizza Kymiq in Impostazioni di Sistema → Privacy e sicurezza."
+            return String(localized: "The 'System Audio Recording' permission is missing. Allow Kymiq in System Settings → Privacy & Security.")
         case .createTapFailed(let status):
-            return "Impossibile creare il Process Tap di Core Audio (OSStatus \(status))."
+            return String(localized: "Couldn't create the Core Audio process tap (OSStatus \(status)).")
         case .createAggregateFailed(let status):
-            return "Impossibile creare il dispositivo aggregato privato (OSStatus \(status))."
+            return String(localized: "Couldn't create the private aggregate device (OSStatus \(status)).")
         case .createIOProcFailed(let status):
-            return "Impossibile registrare il callback audio real-time (OSStatus \(status))."
+            return String(localized: "Couldn't register the real-time audio callback (OSStatus \(status)).")
         case .startDeviceFailed(let status):
-            return "Impossibile avviare il flusso audio (OSStatus \(status))."
+            return String(localized: "Couldn't start the audio stream (OSStatus \(status)).")
         }
     }
 }
@@ -58,8 +58,8 @@ public final class ProcessTapEngine: @unchecked Sendable {
     private var currentProfile: EQProfile = PresetLibrary.flat
     private var currentBypassed: Bool = false
     private var configurationListeners: [ConfigurationListener] = []
-    private let listenerQueue = DispatchQueue(label: "io.github.kymiq.engine-listeners", qos: .userInitiated)
-    private static let log = Logger(subsystem: "io.github.kymiq", category: "engine")
+    private let listenerQueue = DispatchQueue(label: "io.github.17ricker.kymiq.engine-listeners", qos: .userInitiated)
+    private static let log = Logger(subsystem: "io.github.17ricker.kymiq", category: "engine")
 
     private struct ConfigurationListener {
         let object: AudioObjectID

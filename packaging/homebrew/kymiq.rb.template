@@ -1,0 +1,25 @@
+# Homebrew cask for the 17Ricker/homebrew-tap repository (file: Casks/kymiq.rb).
+# Scripts/make_dmg.sh fills in the version and checksum after each release build.
+cask "kymiq" do
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  url "https://github.com/17Ricker/Kymiq/releases/download/v#{version}/Kymiq-#{version}.dmg"
+  name "Kymiq"
+  desc "System-wide parametric equalizer for the menu bar"
+  homepage "https://github.com/17Ricker/Kymiq"
+
+  depends_on macos: ">= :sonoma"
+
+  app "Kymiq.app"
+
+  uninstall quit: "io.github.17ricker.kymiq"
+
+  zap trash: "~/Library/Application Support/Kymiq"
+
+  caveats <<~EOS
+    Kymiq is open source but not notarized by Apple, so macOS blocks the first launch.
+    Open System Settings > Privacy & Security and click "Open Anyway" next to Kymiq.
+    Kymiq needs macOS 14.2 or later.
+  EOS
+end

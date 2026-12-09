@@ -53,7 +53,7 @@ public final class AppController {
     private var bluetoothSettleAnchor: ContinuousClock.Instant?
     private var workspaceObservers: [NSObjectProtocol] = []
     private var runningConfiguration: EngineConfiguration?
-    private static let log = Logger(subsystem: "io.github.kymiq", category: "controller")
+    private static let log = Logger(subsystem: "io.github.17ricker.kymiq", category: "controller")
 
     public init(
         store: ProfileStore = ProfileStore(),
@@ -123,8 +123,8 @@ public final class AppController {
         guard let outputDevice = activeOutputDevice else {
             engine.stop()
             runningConfiguration = nil
-            engineState = .error("Nessun dispositivo di uscita audio rilevato.")
-            lastErrorMessage = "Nessun dispositivo di uscita audio rilevato."
+            engineState = .error(String(localized: "No audio output device found."))
+            lastErrorMessage = String(localized: "No audio output device found.")
             return
         }
 
@@ -206,7 +206,7 @@ public final class AppController {
 
     public func saveAsNewProfile(name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalName = trimmed.isEmpty ? "Profilo Personalizzato" : trimmed
+        let finalName = trimmed.isEmpty ? String(localized: "Custom Profile") : trimmed
         var newProfile = workingProfile
         newProfile.id = UUID()
         newProfile.name = finalName
@@ -228,7 +228,7 @@ public final class AppController {
         var copy = profile
         copy.id = UUID()
         copy.isBuiltIn = false
-        copy.name = "\(profile.name) (Copia)"
+        copy.name = String(localized: "\(profile.name) (Copy)")
         customProfiles.append(copy)
         selectedProfileID = copy.id
         workingProfile = copy
@@ -388,7 +388,7 @@ public final class AppController {
             lastErrorMessage = nil
         } catch {
             launchAtLogin = loginItemManager.isEnabled
-            lastErrorMessage = "Impossibile aggiornare Avvia al login: \(error.localizedDescription)"
+            lastErrorMessage = String(localized: "Couldn't update Launch at Login: \(error.localizedDescription)")
         }
     }
 

@@ -4,7 +4,7 @@ import Foundation
 /// Event-driven monitor that detects whether any external macOS process is actively
 /// playing audio output using Core Audio metadata only (zero audio capture, zero polling).
 public final class AudioActivityMonitor: @unchecked Sendable {
-    private let monitorQueue = DispatchQueue(label: "io.github.kymiq.activity-monitor", qos: .userInitiated)
+    private let monitorQueue = DispatchQueue(label: "io.github.17ricker.kymiq.activity-monitor", qos: .userInitiated)
     private let queueKey = DispatchSpecificKey<UInt8>()
     private let queueKeyValue: UInt8 = 1
 

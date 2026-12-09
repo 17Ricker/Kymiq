@@ -1,0 +1,30 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAudioCaptureUsageDescription": {
+      "comment": "Shown by macOS when Kymiq asks for the System Audio Recording permission.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kymiq needs access to system audio to apply the equalizer to everything you play."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kymiq necesita acceder al audio del sistema para aplicar el ecualizador a todo lo que reproduces."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kymiq ha bisogno di accedere all'audio di sistema per applicare l'equalizzatore a tutto ciò che ascolti."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

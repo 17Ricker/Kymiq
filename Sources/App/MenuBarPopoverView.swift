@@ -56,7 +56,7 @@ struct MenuBarPopoverView: View {
         .animation(.snappy(duration: 0.2), value: controller.isEQEnabled)
         .popover(isPresented: $showingSaveSheet, arrowEdge: .top) {
             SaveProfilePopover(
-                title: "Salva nuovo profilo",
+                title: "Save New Profile",
                 profileName: $newProfileName,
                 onCancel: { showingSaveSheet = false },
                 onSave: {
@@ -113,7 +113,7 @@ struct MenuBarPopoverView: View {
                     }
                     .foregroundStyle(Color.primary.opacity(0.8))
                 } else {
-                    Text("Nessuna uscita audio")
+                    Text("No audio output")
                         .font(.caption)
                         .foregroundStyle(Color.primary.opacity(0.75))
                 }
@@ -126,14 +126,14 @@ struct MenuBarPopoverView: View {
                     Circle()
                         .fill(controller.isEQEnabled ? Color.green : Color.primary.opacity(0.4))
                         .frame(width: 7, height: 7)
-                    Text(controller.isEQEnabled ? "EQ attivato" : "EQ disattivato")
+                    (controller.isEQEnabled ? Text("EQ On") : Text("EQ Off"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(controller.isEQEnabled ? Color.primary : Color.primary.opacity(0.75))
                 }
                 .padding(.horizontal, 10)
                 .frame(height: 24)
                 .background(Capsule().fill(Color.primary.opacity(0.10)))
-                .help("Elaborazione 100% locale in RAM: nessun audio viene registrato o inviato in rete.")
+                .help("100% local processing in memory: no audio is recorded or sent over the network.")
 
                 Toggle(
                     isOn: Binding(
@@ -141,7 +141,7 @@ struct MenuBarPopoverView: View {
                         set: { controller.toggleEQEnabled($0) }
                     )
                 ) {
-                    Text(controller.isEQEnabled ? "EQ attivato" : "EQ disattivato")
+                    (controller.isEQEnabled ? Text("EQ On") : Text("EQ Off"))
                 }
                 .labelsHidden()
                 .toggleStyle(.switch)
@@ -155,20 +155,20 @@ struct MenuBarPopoverView: View {
         if case .permissionDenied = controller.engineState {
             VStack(alignment: .leading, spacing: 8) {
                 Label(
-                    "Serve il permesso 'Registrazione audio di sistema' per equalizzare l'audio del Mac.",
+                    "Kymiq needs the 'System Audio Recording' permission to equalize your Mac's audio.",
                     systemImage: "exclamationmark.shield"
                 )
                 .font(.caption)
                 .foregroundStyle(.orange)
 
                 HStack(spacing: 8) {
-                    Button("Apri Impostazioni Privacy") {
+                    Button("Open Privacy Settings") {
                         controller.openAudioCapturePrivacySettings()
                     }
                     .popoverCapsuleButton(prominent: true)
                     .controlSize(.small)
 
-                    Button("Riprova") {
+                    Button("Try Again") {
                         controller.startOrRestartEngine()
                     }
                     .popoverCapsuleButton(prominent: false)
@@ -185,7 +185,7 @@ struct MenuBarPopoverView: View {
                     .foregroundStyle(Color.primary)
                     .lineLimit(2)
                 Spacer()
-                Button("Riprova") {
+                Button("Try Again") {
                     controller.startOrRestartEngine()
                 }
                 .popoverCapsuleButton(prominent: false)
@@ -201,7 +201,7 @@ struct MenuBarPopoverView: View {
     private var profileSelectorSection: some View {
         HStack(spacing: 8) {
             Menu {
-                Section("Profili Standard") {
+                Section("Built-in Profiles") {
                     ForEach(controller.builtInProfiles) { profile in
                         Button {
                             controller.selectProfile(id: profile.id)
@@ -217,7 +217,7 @@ struct MenuBarPopoverView: View {
                 }
 
                 if !controller.customProfiles.isEmpty {
-                    Section("I miei Profili") {
+                    Section("My Profiles") {
                         ForEach(controller.customProfiles) { profile in
                             Button {
                                 controller.selectProfile(id: profile.id)
@@ -266,14 +266,14 @@ struct MenuBarPopoverView: View {
                     guard controller.hasUnsavedChanges else { return }
                     controller.saveCurrentProfile()
                 } label: {
-                    Label("Salva", systemImage: "checkmark")
+                    Label("Save", systemImage: "checkmark")
                         .font(.caption.weight(.medium))
                 }
                 .popoverCapsuleButton(prominent: controller.hasUnsavedChanges)
                 .controlSize(.small)
                 .fixedSize(horizontal: true, vertical: false)
                 .inertWhen(!controller.hasUnsavedChanges)
-                .help("Salva le modifiche nel profilo corrente")
+                .help("Save changes to the current profile")
             }
 
             Button {
@@ -285,8 +285,8 @@ struct MenuBarPopoverView: View {
             }
             .popoverCapsuleButton(prominent: false)
             .controlSize(.small)
-            .accessibilityLabel("Salva come nuovo profilo")
-            .help("Salva come nuovo profilo…")
+            .accessibilityLabel("Save as new profile")
+            .help("Save as New Profile…")
 
             Button {
                 guard !isFlat else { return }
@@ -299,7 +299,7 @@ struct MenuBarPopoverView: View {
             .controlSize(.small)
             .fixedSize(horizontal: true, vertical: false)
             .inertWhen(isFlat)
-            .help("Ripristina risposta lineare (Flat)")
+            .help("Reset to a flat response")
         }
     }
 
@@ -320,7 +320,7 @@ struct MenuBarPopoverView: View {
             )
 
             if controller.workingProfile.bands.count > 10 {
-                Text("Prime 10 bande su \(controller.workingProfile.bands.count) (usa Avanzate per tutte)")
+                Text("First 10 of \(controller.workingProfile.bands.count) bands (open Advanced for all)")
                     .font(.caption2)
                     .foregroundStyle(Color.primary.opacity(0.75))
             }
@@ -391,7 +391,7 @@ struct MenuBarPopoverView: View {
                 ) {
                     controller.setAutoPreamp(!controller.workingProfile.autoPreamp)
                 }
-                .help("Calcola automaticamente l'attenuazione anti-clipping in base ai boost")
+                .help("Automatically lowers the level to prevent clipping from boosts")
 
                 VibrantToggleChip(
                     title: "Peak Limiter",
@@ -400,7 +400,7 @@ struct MenuBarPopoverView: View {
                 ) {
                     controller.setLimiter(!controller.workingProfile.limiterEnabled)
                 }
-                .help("Protezione picchi a -0.3 dBFS contro distorsioni digitali")
+                .help("Limits peaks to -0.3 dBFS to prevent digital distortion")
 
                 Spacer()
             }
@@ -414,13 +414,13 @@ struct MenuBarPopoverView: View {
                 openWindow(id: "advanced-eq")
                 NSApp.activate(ignoringOtherApps: true)
             } label: {
-                Label("Avanzate…", systemImage: "slider.vertical.3")
+                Label("Advanced…", systemImage: "slider.vertical.3")
                     .font(.system(size: 12, weight: .medium))
             }
             .popoverCapsuleButton(prominent: true)
             .controlSize(.regular)
             .fixedSize(horizontal: true, vertical: false)
-            .help("Apri equalizzatore parametrico a 16 bande e gestione profili")
+            .help("Open the 16-band parametric equalizer and profile manager")
 
             Spacer()
 
@@ -428,7 +428,7 @@ struct MenuBarPopoverView: View {
                 controller.setLaunchAtLogin(!controller.launchAtLogin)
             } label: {
                 Label(
-                    "Al login",
+                    "At Login",
                     systemImage: controller.launchAtLogin ? "sunrise.fill" : "sunrise"
                 )
                 .font(.system(size: 12, weight: controller.launchAtLogin ? .medium : .regular))
@@ -437,13 +437,13 @@ struct MenuBarPopoverView: View {
             .popoverCapsuleButton(prominent: false)
             .controlSize(.regular)
             .fixedSize(horizontal: true, vertical: false)
-            .help("Avvia Kymiq automaticamente al login")
+            .help("Launch Kymiq automatically at login")
 
             Button {
                 controller.shutdown()
                 NSApplication.shared.terminate(nil)
             } label: {
-                Label("Esci", systemImage: "power")
+                Label("Quit", systemImage: "power")
                     .font(.system(size: 12, weight: .medium))
             }
             .popoverCapsuleButton(prominent: false)
@@ -542,7 +542,7 @@ private struct VerticalBandSlider: View {
                 }
             }
             .onHover { isHovering = $0 }
-            .help("Doppio clic per azzerare (\(band.frequencyLabel))")
+            .help("Double-click to reset (\(band.frequencyLabel))")
 
             Text(compactFreqLabel)
                 .font(.system(size: 9.5, weight: isHighlighted ? .semibold : .medium, design: .rounded))
@@ -564,7 +564,7 @@ private struct VerticalBandSlider: View {
 // MARK: - Vibrant Internal Components
 
 private struct VibrantToggleChip: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     let isOn: Bool
     let action: () -> Void
@@ -613,7 +613,7 @@ private extension View {
 }
 
 struct SaveProfilePopover: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var profileName: String
     let onCancel: () -> Void
     let onSave: () -> Void
@@ -624,17 +624,17 @@ struct SaveProfilePopover: View {
                 .font(.system(size: 13.5, weight: .semibold, design: .rounded))
                 .foregroundStyle(Color.primary)
 
-            TextField("Nome profilo", text: $profileName)
+            TextField("Profile name", text: $profileName)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 240)
                 .onSubmit(onSave)
 
             HStack(spacing: 8) {
                 Spacer()
-                Button("Annulla", action: onCancel)
+                Button("Cancel", action: onCancel)
                     .popoverCapsuleButton(prominent: false)
                     .controlSize(.small)
-                Button("Salva", action: onSave)
+                Button("Save", action: onSave)
                     .popoverCapsuleButton(prominent: true)
                     .controlSize(.small)
                     .disabled(profileName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

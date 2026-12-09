@@ -1,0 +1,53 @@
+name: Release
+
+# Publishes Kymiq-<version>.dmg/.zip when a version tag (e.g. v0.1.0) is pushed.
+on:
+  push:
+    tags: [ 'v*.*.*' ]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: macos-15
+    permissions:
+      contents: write   # only this job may create the GitHub release
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check that the tag matches the app version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "Tag $TAG does not match Info.plist version $VERSION" >&2
+            exit 1
+          fi
+
+      - name: Run unit tests
+        run: swift test
+
+      - name: Build universal app, .dmg and .zip
+        run: ./Scripts/make_dmg.sh
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          PRERELEASE=""
+          case "$TAG" in v0.*) PRERELEASE="--prerelease" ;; esac
+          gh release create "$TAG" build/dist/* \
+            --title "Kymiq $TAG" \
+            --notes-file .github/RELEASE_NOTES_HEADER.md \
+            --generate-notes \
+            $PRERELEASE
+
+      - name: Show the Homebrew cask for the tap
+        run: cat build/kymiq.rb

@@ -7,9 +7,9 @@ public enum AutoEQParserError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .noValidFiltersFound:
-            return "Nessun filtro parametrico valido trovato nel testo EqualizerAPO / AutoEQ."
+            return String(localized: "No valid parametric filters found in the EqualizerAPO / AutoEQ text.")
         case .invalidJSON(let message):
-            return "File JSON profilo non valido: \(message)"
+            return String(localized: "Invalid profile JSON file: \(message)")
         }
     }
 }
@@ -59,7 +59,7 @@ public enum AutoEQParser {
             balance: 0.0,
             limiterEnabled: true,
             bands: bands,
-            notes: "Importato da formato EqualizerAPO / AutoEQ"
+            notes: String(localized: "Imported from EqualizerAPO / AutoEQ format")
         )
     }
 
