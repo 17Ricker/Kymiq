@@ -9,7 +9,12 @@ cask "kymiq" do
   desc "System-wide parametric equalizer for the menu bar"
   homepage "https://github.com/17Ricker/Kymiq"
 
-  depends_on macos: ">= :sonoma"
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  depends_on macos: :sonoma
 
   app "Kymiq.app"
 
